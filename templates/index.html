@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DompetKu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>DompetKu</h1>
+            <p>Selamat datang! Berikut gambaran cashflow Anda.</p>
+            
+            <div class="theme-switch-wrapper">
+                <label class="theme-switch" for="theme-toggle">
+                    <input type="checkbox" id="theme-toggle" />
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            </header>
+
+        <div class="summary-grid">
+            <div class="summary-box">
+                <h3><span class="icon-green">↑</span>Pemasukan</h3>
+                <div class="amount amount-green">Rp {{ "%.0f"|format(total_pemasukan) }}</div>
+            </div>
+            <div class="summary-box">
+                <h3><span class="icon-red">↓</span>Pengeluaran</h3>
+                <div class="amount amount-red">Rp {{ "%.0f"|format(total_pengeluaran) }}</div>
+            </div>
+            <div class="summary-box">
+                <h3><span class="icon-blue">💰</span>Saldo Saat Ini</h3>
+                <div class="amount amount-blue">Rp {{ "%.0f"|format(balance) }}</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Tambah Transaksi</h2>
+            <form action="{{ url_for('index') }}" method="POST">
+                <div class="form-group">
+                    <label for="description">Deskripsi</label>
+                    <input type="text" id="description" name="description" class="form-control" placeholder="Contoh: Kopi sore" required>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Jumlah (Rp)</label>
+                    <input type="number" id="amount" name="amount" class="form-control" placeholder="Contoh: 25000" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipe Transaksi</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="tipe_transaksi" value="pemasukan" checked>
+                            Pemasukan
+                        </label>
+                        <label>
+                            <input type="radio" name="tipe_transaksi" value="pengeluaran">
+                            Pengeluaran
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Simpan Transaksi</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Riwayat Transaksi</h2>
+            <ul class="history-list">
+                {% if history %}
+                    {% for tx in history | reverse %}
+                        <li class="history-item">
+                            <span class="description">{{ tx.description }}</span>
+                            <span class="amount {{ 'amount-green' if tx.amount > 0 else 'amount-red' }}">
+                                Rp {{ "%.0f"|format(tx.amount) }}
+                            </span>
+                        </li>
+                    {% endfor %}
+                {% else %}
+                    <li class="no-data">
+                        <span>🔌</span>
+                        <p>Belum ada transaksi.</p>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+
+    </div> <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+</body>
+</html>
